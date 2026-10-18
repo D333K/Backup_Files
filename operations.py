@@ -1,5 +1,6 @@
 import os
 import shutil
+import time
 from datetime import datetime
 
 # =========================================================
@@ -39,14 +40,12 @@ def copy_f(src_dir, dst_dir) -> None:
         And Copy All Files And Subdirectories."""
 
     if not os.path.isdir(src_dir):
-        print('-' * 50)
         print("The Source Directory Does Not Exist.")
         print('-' * 50)
 
         return
 
     if not os.path.isdir(dst_dir):
-        print('-' * 50)
         print("The Destination Directory Does Not Exist.")
         print('-' * 50)
 
@@ -86,14 +85,35 @@ def copy_f(src_dir, dst_dir) -> None:
         print(f"- {dir_counter} Directories Copied.")
         print(f"- {dir_counter + file_counter} Total Files And Directories Copied.")
     
+        separate = "--------------------------------------------------"
+        message = "Copy Completed Successfully."
+        t_file = f"{file_counter} Files Copied."
+        t_dir = f"{dir_counter} Directories Copied."
+        total = f"{dir_counter + file_counter} Total Files And Directories Copied."
+
     else:
         print('-' * 50)
-        print("- No Files Were Copied.")
+        print("- No Files/Folders Were Copied.")
+
+        separate = "--------------------------------------------------"
+        message = "No Files/Folders Were Copied."
+        t_file = f"{file_counter} Files Copied."
+        t_dir = f"{dir_counter} Directories Copied."
+        total = f"{dir_counter + file_counter} Total Files And Directories Copied."
 
     print('-' * 50)
     print(f"Start => {start_time}")
     print(f"End => {end_time}")
     print('-' * 50)
+
+    with open("backup_log.txt", 'a', encoding="utf-8") as file:
+        file.write(f"{separate}\n")
+        file.write(f"- {message}\n")
+        file.write(f"- {time.ctime(time.time())}\n")
+        file.write(f"- {backup_path}\n")
+        file.write(f"- {t_file}\n")
+        file.write(f"- {t_dir}\n")
+        file.write(f"- {total}\n")
 
     return
 
@@ -102,14 +122,12 @@ def copy_f(src_dir, dst_dir) -> None:
 def compress_f(src_dir, dst_dir) -> None:
 
     if not os.path.isdir(src_dir):
-        print('-' * 50)
         print("The Source Directory Does Not Exist.")
         print('-' * 50)
 
         return
 
     if not os.path.isdir(dst_dir):
-        print('-' * 50)
         print("The Destination Directory Does Not Exist.")
         print('-' * 50)
 
@@ -173,23 +191,30 @@ def compress_f(src_dir, dst_dir) -> None:
         print('-' * 50)
         print("- Compress Completed Successfully.")
 
+        separate = "--------------------------------------------------"
+        message = "Compress Completed Successfully."
+        path = f_path
+
     else:
         print('-' * 50)
-        print("Something Has Wrong.")
+        print("- Something Has Wrong.")
+        
+        separate = "--------------------------------------------------"
+        message = "Something Has Wrong."
+        path = ''
 
     print('-' * 50)
     print(f"Start => {start_time}")
     print(f"End => {end_time}")
     print('-' * 50)
 
+    with open("backup_log.txt", 'a', encoding="utf-8") as file:
+        file.write(f"{separate}\n")
+        file.write(f"- {message}\n")
+        file.write(f"- {time.ctime(time.time())}\n")
+        file.write(f"- {path}\n")
+
     return
 
 # =========================================================
 # Created By Dark Knight:-
-
-# formatted_name = os.path.join("Test_1")
-# print(formatted_name)
-
-# name = "DK"
-
-# print(name if name else "Dosen't Work.")
