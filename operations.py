@@ -2,7 +2,39 @@ import os
 import shutil
 from datetime import datetime
 
-def backup_files(src_dir, backup_dir) -> None:
+# =========================================================
+
+def formatted_f_name(src_dir, dst_dir) -> str:
+    """This Method Will Formatted File/Folder Name."""
+
+    new_name = ''
+
+    date = datetime.today().strftime("%Y-%m-%d_%H-%M-%S")
+    
+    clean_name = os.path.normpath(src_dir)
+    
+    f_name = os.path.basename(clean_name)
+
+    formatted_name = f"{f_name}_{date}"
+
+    f_path = os.path.join(dst_dir, formatted_name)
+
+    if os.path.exists(f_path):
+        counter = 0
+
+        while os.path.exists(f_path):
+            counter += 1
+
+            old_name = formatted_name
+            new_name = f"{old_name}_{counter}"
+            
+            f_path = os.path.join(dst_dir, new_name)
+
+    return new_name if new_name else formatted_name
+
+# =========================================================
+
+def copy_f(src_dir, dst_dir) -> None:
     """This Method Will Check Before Backup If The Source Directory And Backup Direction Exists
         And Copy All Files And Subdirectories."""
 
@@ -13,24 +45,21 @@ def backup_files(src_dir, backup_dir) -> None:
 
         return
 
-    if not os.path.isdir(backup_dir):
+    if not os.path.isdir(dst_dir):
         print('-' * 50)
-        print("The Backup Directory Does Not Exist.")
+        print("The Destination Directory Does Not Exist.")
         print('-' * 50)
+
         return
 
-    date = datetime.today().strftime("%Y-%m-%d_%H-%M-%S")
-    
-    clean_name = os.path.normpath(src_dir)
-    
-    folder_name = os.path.basename(clean_name)
+    formatted_f = formatted_f_name(src_dir, dst_dir)
 
-    formatted_backup_folder =  f"{folder_name}_{date}"
-
-    backup_path = os.path.join(backup_dir, formatted_backup_folder)
+    backup_path = os.path.join(dst_dir, formatted_f)
 
     print('-' * 50)
     print("Please Wait\nWorking...")
+
+    start_time = datetime.today().strftime("%H:%M:%S")
 
     shutil.copytree(src_dir, backup_path)
 
@@ -45,24 +74,122 @@ def backup_files(src_dir, backup_dir) -> None:
 
         for name in dirs:
             dir_counter += 1
+    
+    end_time = datetime.today().strftime("%H:%M:%S")
 
     if file_counter or dir_counter:
 
         print('-' * 50)
-        print("- Backup Completed Successfully.")
+        print("- Copy Completed Successfully.")
         print('-' * 50)
         print(f"- {file_counter} Files Copied.")
         print(f"- {dir_counter} Directories Copied.")
         print(f"- {dir_counter + file_counter} Total Files And Directories Copied.")
-        print('-' * 50)
     
     else:
         print('-' * 50)
         print("- No Files Were Copied.")
-        print('-' * 50)
 
-    print("Created By Dark Knight:-")
+    print('-' * 50)
+    print(f"Start => {start_time}")
+    print(f"End => {end_time}")
+    print('-' * 50)
 
     return
 
+# =========================================================
+
+def compress_f(src_dir, dst_dir) -> None:
+
+    if not os.path.isdir(src_dir):
+        print('-' * 50)
+        print("The Source Directory Does Not Exist.")
+        print('-' * 50)
+
+        return
+
+    if not os.path.isdir(dst_dir):
+        print('-' * 50)
+        print("The Destination Directory Does Not Exist.")
+        print('-' * 50)
+
+        return
+    try:
+        print("1- zip\n2- tar.xz")
+        user_chosen = int(input("Choose From The Option [1/2]: "))
+        print('-' * 50)
+
+        if user_chosen == 1:
+            type = "zip"
+
+        elif user_chosen == 2:
+            type = "xztar"
+
+        else:
+            raise ValueError            
+
+    except ValueError:
+        print('-' * 50)
+        input("Please Choose From The Options Available Next Time.\nPress To Continue...")
+        
+        return
+
+    formatted_f = formatted_f_name(src_dir, dst_dir)
+
+    backup_path = os.path.join(dst_dir, formatted_f)
+
+    full_name = f"{formatted_f}.{"tar.xz" if type == "xztar" else type}"
+
+    f_path = os.path.join(dst_dir, full_name)
+
+    if os.path.exists(f_path):
+        counter = 0
+
+        while os.path.exists(f_path):
+            counter += 1
+    
+            old_name = formatted_f
+            
+            new_formatted_name = f"{old_name}_{counter}"
+
+            new_name = f"{old_name}_{counter}.{"tar.xz" if type == "xztar" else type}"
+
+            f_path = os.path.join(dst_dir, new_name)
+
+        backup_path = os.path.join(dst_dir, new_formatted_name)
+
+    input(f"type: '{"tar.xz" if type == "xztar" else type}'.\nPress anykey to make archive file...")
+
+    print('-' * 50)
+    print("Please Wait\nWorking...")
+
+    start_time = datetime.today().strftime("%H:%M:%S")
+
+    shutil.make_archive(backup_path, type, src_dir)
+
+    end_time = datetime.today().strftime("%H:%M:%S")
+
+    if os.path.exists(f_path):
+        print('-' * 50)
+        print("- Compress Completed Successfully.")
+
+    else:
+        print('-' * 50)
+        print("Something Has Wrong.")
+
+    print('-' * 50)
+    print(f"Start => {start_time}")
+    print(f"End => {end_time}")
+    print('-' * 50)
+
+    return
+
+# =========================================================
 # Created By Dark Knight:-
+
+# formatted_name = os.path.join("Test_1")
+# print(formatted_name)
+
+# name = "DK"
+
+# print(name if name else "Dosen't Work.")
