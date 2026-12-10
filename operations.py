@@ -37,12 +37,16 @@ def formatted_f_name(src_dir, dst_dir) -> str:
 
 def is_inside_src(src_dir: str, dst_dir: str) -> bool:
 
-    src_folder_name = os.path.basename(os.path.normpath(src_dir))
-    dst_folder_name = dst_dir.split("/")
+    try:
+        src_abs = os.path.abspath(src_dir)
+        dst_abs = os.path.abspath(dst_dir)
+        shared_path = os.path.commonpath([src_abs, dst_abs])
+        
+    except ValueError:
+        return False
 
-    for dst_folder in dst_folder_name:
-        if dst_folder == src_folder_name:
-            return True
+    if shared_path == src_abs:
+        return True
 
     return False
 
@@ -164,10 +168,10 @@ def compress_f(src_dir, dst_dir) -> None:
         print('-' * 50)
 
         if user_chosen == 1:
-            type = "zip"
+            archive_format = "zip"
 
         elif user_chosen == 2:
-            type = "xztar"
+            archive_format = "xztar"
 
         else:
             raise ValueError            
@@ -182,7 +186,7 @@ def compress_f(src_dir, dst_dir) -> None:
 
     backup_path = os.path.join(dst_dir, formatted_f)
 
-    full_name = f"{formatted_f}.{"tar.xz" if type == "xztar" else type}"
+    full_name = f"{formatted_f}.{'tar.xz' if archive_format == 'xztar' else archive_format}"
 
     f_path = os.path.join(dst_dir, full_name)
 
@@ -196,20 +200,20 @@ def compress_f(src_dir, dst_dir) -> None:
             
             new_formatted_name = f"{old_name}_{counter}"
 
-            new_name = f"{old_name}_{counter}.{"tar.xz" if type == "xztar" else type}"
+            new_name = f"{old_name}_{counter}.{'tar.xz' if archive_format == 'xztar' else archive_format}"
 
             f_path = os.path.join(dst_dir, new_name)
 
         backup_path = os.path.join(dst_dir, new_formatted_name)
 
-    input(f"type: '{"tar.xz" if type == "xztar" else type}'.\nPress anykey to make archive file...")
+    input(f"archive_format: {'tar.xz' if archive_format == 'xztar' else archive_format}.\nPress anykey to make archive file...")
 
     print('-' * 50)
     print("Please Wait\nWorking...")
 
     start_time = datetime.today().strftime("%H:%M:%S")
 
-    shutil.make_archive(backup_path, type, src_dir)
+    shutil.make_archive(backup_path, archive_format, src_dir)
 
     end_time = datetime.today().strftime("%H:%M:%S")
 
