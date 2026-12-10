@@ -35,6 +35,19 @@ def formatted_f_name(src_dir, dst_dir) -> str:
 
 # =========================================================
 
+def is_inside_src(src_dir: str, dst_dir: str) -> bool:
+
+    src_folder_name = os.path.basename(os.path.normpath(src_dir))
+    dst_folder_name = dst_dir.split("/")
+
+    for dst_folder in dst_folder_name:
+        if dst_folder == src_folder_name:
+            return True
+
+    return False
+
+# =========================================================
+
 def copy_f(src_dir, dst_dir) -> None:
     """This Method Will Check Before Backup If The Source Directory And Backup Direction Exists
         And Copy All Files And Subdirectories."""
@@ -47,6 +60,12 @@ def copy_f(src_dir, dst_dir) -> None:
 
     if not os.path.isdir(dst_dir):
         print("The Destination Directory Does Not Exist.")
+        print('-' * 50)
+
+        return
+    
+    if is_inside_src(src_dir, dst_dir):
+        print("You Can Not Copy Inside The Source Directory.")
         print('-' * 50)
 
         return
@@ -132,6 +151,13 @@ def compress_f(src_dir, dst_dir) -> None:
         print('-' * 50)
 
         return
+
+    if is_inside_src(src_dir, dst_dir):
+        print("You Can Not Archive Inside The Source Directory.")
+        print('-' * 50)
+
+        return
+    
     try:
         print("1- zip\n2- tar.xz")
         user_chosen = int(input("Choose From The Option [1/2]: "))
@@ -218,3 +244,6 @@ def compress_f(src_dir, dst_dir) -> None:
 
 # =========================================================
 # Created By Dark Knight:-
+
+# print(os.path.dirname("/home/dark-knight/Downloads/Documents/cpu_info.txt"))
+# print(os.path.basename("/home/dark-knight/Downloads/Documents"))
